@@ -1,0 +1,18 @@
+# Search tool like grep, but optimized for programmers
+brew "ack"
+# Statistics utility to count lines of code
+brew "cloc"
+# Play, record, convert, and stream select audio and video codecs
+brew "ffmpeg"
+# Distributed revision control system
+brew "git"
+# Clone of ls with colorful output, file type icons, and more
+brew "lsd"
+# Fonts with icons
+cask "font-hack-nerd-font"
+# Desktop automation application
+cask "hammerspoon"
+# Terminal emulator as alternative to Apple's Terminal app
+cask "iterm2"
+# Spot and merge differences in text and image files or folders
+cask "kaleidoscope@3"

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  template: setup_osx.sh replaces __DOTFILES__ and __HOME__ and installs this
+  to ~/Library/LaunchAgents. launchd doesn't expand ~ or $HOME itself.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.dotfiles.brew-update</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>__DOTFILES__/brew-update</string>
+  </array>
+
+  <!-- daily at 10am. if the mac is asleep then, it runs on wake. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>10</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/brew-update.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/brew-update.log</string>
+
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>LowPriorityIO</key>
+  <true/>
+</dict>
+</plist>
