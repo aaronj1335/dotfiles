@@ -1,0 +1,38 @@
+#! /bin/sh
+
+# keep homebrew up to date: install anything in the Brewfile that's missing,
+# then upgrade everything. run daily by launchd/local.dotfiles.brew-update.plist
+# (see setup_osx.sh), but it's fine to run by hand too.
+#
+# this never uninstalls anything. to see what's installed but not in the
+# Brewfile, run `brew bundle cleanup --global`.
+
+set -u
+
+for b in /opt/homebrew/bin/brew /usr/local/bin/brew "$HOME/homebrew/bin/brew"; do
+  if [ -x "$b" ]; then
+    brew="$b"
+    break
+  fi
+done
+
+if [ -z "${brew:-}" ]; then
+  echo "brew-update: couldn't find brew" >&2
+  exit 1
+fi
+
+# launchd gives us a bare PATH, so set up the brew environment explicitly
+eval "$("$brew" shellenv)"
+
+brewfile="$(cd "$(dirname "$0")" && pwd)/home_files/Brewfile"
+status=0
+
+echo "==> brew-update starting at $(date)"
+
+brew update || status=1
+brew bundle install --file="$brewfile" --upgrade || status=1
+brew upgrade || status=1
+brew cleanup || status=1
+
+echo "==> brew-update finished at $(date) (status $status)"
+exit $status
