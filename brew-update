@@ -6,8 +6,20 @@
 #
 # this never uninstalls anything. to see what's installed but not in the
 # Brewfile, run `brew bundle cleanup --global`.
+#
+# full brew output goes to stdout (launchd sends it to
+# ~/Library/Logs/brew-update.log). a short summary of each run, saying which
+# steps succeeded or failed and what got upgraded, is appended to
+# $BREW_UPDATE_SUMMARY_LOG (default ~/Downloads/brew.update.log).
 
 set -u
+
+summary_log="${BREW_UPDATE_SUMMARY_LOG:-$HOME/Downloads/brew.update.log}"
+summary_max_lines=2000
+
+summary() {
+  echo "$*" >> "$summary_log"
+}
 
 for b in /opt/homebrew/bin/brew /usr/local/bin/brew "$HOME/homebrew/bin/brew"; do
   if [ -x "$b" ]; then
@@ -18,6 +30,7 @@ done
 
 if [ -z "${brew:-}" ]; then
   echo "brew-update: couldn't find brew" >&2
+  summary "==> $(date '+%Y-%m-%d %H:%M:%S') FAILED: couldn't find brew"
   exit 1
 fi
 
@@ -25,14 +38,57 @@ fi
 eval "$("$brew" shellenv)"
 
 brewfile="$(cd "$(dirname "$0")" && pwd)/home_files/Brewfile"
+step_output="$(mktemp "${TMPDIR:-/tmp}/brew-update.XXXXXX")"
+trap 'rm -f "$step_output"' EXIT
 status=0
 
-echo "==> brew-update starting at $(date)"
+# run a step, sending its output to stdout, and record ok/FAILED in the
+# summary. on failure, include the end of the step's output.
+step() {
+  name="$1"
+  shift
+  echo "==> $name: $*"
+  "$@" > "$step_output" 2>&1
+  rc=$?
+  cat "$step_output"
+  if [ $rc -eq 0 ]; then
+    summary "    ok      $name"
+  else
+    status=1
+    summary "    FAILED  $name (exit $rc)"
+    tail -n 20 "$step_output" | sed 's/^/              | /' >> "$summary_log"
+  fi
+}
 
-brew update || status=1
-brew bundle install --file="$brewfile" --upgrade || status=1
-brew upgrade || status=1
-brew cleanup || status=1
+echo "==> brew-update starting at $(date)"
+summary ""
+summary "==> $(date '+%Y-%m-%d %H:%M:%S') brew-update"
+
+step "update" brew update
+step "bundle install" brew bundle install --file="$brewfile" --upgrade
+
+outdated="$(brew outdated --verbose 2>/dev/null)"
+if [ -n "$outdated" ]; then
+  summary "    outdated before upgrade:"
+  echo "$outdated" | sed 's/^/              /' >> "$summary_log"
+else
+  summary "    nothing outdated"
+fi
+
+step "upgrade" brew upgrade
+step "cleanup" brew cleanup
+
+if [ $status -eq 0 ]; then
+  summary "    result: ok"
+else
+  summary "    result: FAILED (see ~/Library/Logs/brew-update.log for full output)"
+fi
+
+# keep the summary log from growing forever
+if [ "$(wc -l < "$summary_log")" -gt $summary_max_lines ]; then
+  tail -n $summary_max_lines "$summary_log" > "$summary_log.tmp" &&
+    mv "$summary_log.tmp" "$summary_log"
+fi
 
 echo "==> brew-update finished at $(date) (status $status)"
 exit $status
