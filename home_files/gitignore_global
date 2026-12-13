@@ -52,3 +52,5 @@ Session.vim
 # Platform specific files #
 ###########################
 .lein*
+
+**/.claude/settings.local.json

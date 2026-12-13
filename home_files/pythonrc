@@ -1,26 +1,26 @@
-import sys, os, atexit, rlcompleter, readline
-from pprint import pprint
+# import sys, os, atexit, rlcompleter, readline
+# from pprint import pprint
 
-if 'libedit' in readline.__doc__:
-    readline.parse_and_bind('bind ^I rl_complete')
-else:
-    readline.parse_and_bind('tab: complete')
-historyPath = os.path.expanduser('~/.python_history')
+# if 'libedit' in readline.__doc__:
+#     readline.parse_and_bind('bind ^I rl_complete')
+# else:
+#     readline.parse_and_bind('tab: complete')
+# historyPath = os.path.expanduser('~/.python_history')
 
-def save_history(historyPath=historyPath):
-    import readline
-    readline.write_history_file(historyPath)
-
-if os.path.exists(historyPath):
-    readline.read_history_file(historyPath)
-
-# _execfile = execfile
-
-# def execfile(fname):
+# def save_history(historyPath=historyPath):
 #     import readline
-#     [ readline.add_history(l.rstrip()) for l in open(fname).readlines() \
-#             if not l.startswith('#!') and len(l.strip()) > 0 ]
-#     _execfile(fname)
+#     readline.write_history_file(historyPath)
 
-atexit.register(save_history)
-del atexit, readline, rlcompleter, save_history, historyPath
+# if os.path.exists(historyPath):
+#     readline.read_history_file(historyPath)
+
+# # _execfile = execfile
+
+# # def execfile(fname):
+# #     import readline
+# #     [ readline.add_history(l.rstrip()) for l in open(fname).readlines() \
+# #             if not l.startswith('#!') and len(l.strip()) > 0 ]
+# #     _execfile(fname)
+
+# atexit.register(save_history)
+# del atexit, readline, rlcompleter, save_history, historyPath

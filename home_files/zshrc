@@ -18,14 +18,21 @@ maybe.() { [ -e "$1" ] && . $1 }
 
 [ -e ~/homebrew/bin ] && export PATH="$PATH:$HOME/homebrew/bin"
 
-export VIMPAGER="/bin/sh -c \"unset MANPAGER;col -b -x | view --cmd 'let g:no_session_dot_vim=1' -c 'set ft=man nomod nolist nowrap' -c 'map q :q<CR>' -c 'map <SPACE> <C-D>' -c 'nmap K :Man <C-R>=expand(\\\"<cword>\\\")<CR><CR>' -\""
-# I like vim as a pager, but it doesn't handle colors, and modern terminals'
-# scrolling is better than less-style paging.
 export PAGER=cat
-export MANPAGER="$VIMPAGER"
 
-export EDITOR=vim
-export HGEDITOR="$EDITOR"
+if which nvim >/dev/null; then
+  export EDITOR=nvim
+  export HGEDITOR="$EDITOR"
+  alias vim=nvim
+  export MANPAGER="nvim +Man!"
+else
+  export EDITOR=vim
+  export HGEDITOR="$EDITOR"
+  export VIMPAGER="/bin/sh -c \"unset MANPAGER;col -b -x | view --cmd 'let g:no_session_dot_vim=1' -c 'set ft=man nomod nolist nowrap' -c 'map q :q<CR>' -c 'map <SPACE> <C-D>' -c 'nmap K :Man <C-R>=expand(\\\"<cword>\\\")<CR><CR>' -\""
+  # I like vim as a pager, but it doesn't handle colors, and modern terminals'
+  # scrolling is better than less-style paging.
+  export MANPAGER="$VIMPAGER"
+fi
 
 [ -e ~/.pythonrc ] && export PYTHONSTARTUP="$HOME/.pythonrc"
 
@@ -221,3 +228,5 @@ _set_ps1() {
 }
 _set_ps1
 unset _format_runtime_ms _get_git_dir _get_g4_dir _set_ps1
+
+. "$HOME/.local/bin/env"
