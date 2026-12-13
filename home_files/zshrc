@@ -3,6 +3,13 @@ bindkey "^[[3~" delete-char # fix the delete key?
 bindkey '^[[1;9C' forward-word # fix alt-left
 bindkey '^[[1;9D' backward-word # fix alt-right
 
+# iTerm sends these for ⌘P/⌘⇧P (for Neovim, see iterm-profiles.json); ignore
+# them at the shell prompt.
+_noop() {}
+zle -N _noop
+bindkey '^[[112;9u' _noop
+bindkey '^[[112;10u' _noop
+
 set -k # treat comments in interactive shells as... comments
 
 HISTFILE=~/.zsh_history

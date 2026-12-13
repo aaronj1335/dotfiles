@@ -70,4 +70,12 @@ if [ "`uname`" = Darwin ]; then
   if [ -d "$vscode_dir" ]; then
     symlink_farm $home_files_dir/vscode "$vscode_dir"
   fi
+
+  # iTerm2 loads every file in this folder as "dynamic profiles" and reloads
+  # them when they change, so the profiles (and their key mappings) are always
+  # there without importing anything.
+  iterm_dir="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
+  mkdir -p "$iterm_dir"
+  remove_references "$iterm_dir/dotfiles.json"
+  ln -s "$home_files_dir/iterm-profiles.json" "$iterm_dir/dotfiles.json"
 fi
